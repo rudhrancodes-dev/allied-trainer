@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Allied</string>
+    <string name="title_activity_main">Allied</string>
+    <string name="package_name">com.rudhran.allied</string>
+    <string name="custom_url_scheme">com.rudhran.allied</string>
+</resources>

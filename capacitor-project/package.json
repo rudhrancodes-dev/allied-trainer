@@ -1,0 +1,23 @@
+{
+  "name": "allied-trainer",
+  "version": "1.0.0",
+  "description": "Allied · Rudhran's Trainer — Daniel Park Ch. 602 physique app",
+  "main": "index.js",
+  "scripts": {
+    "build:web": "echo \"Web assets are in www/ — already built\"",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android",
+    "android:build": "cd android && ./gradlew assembleDebug",
+    "android:release": "cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/haptics": "^6.0.1",
+    "@capacitor/status-bar": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Allied">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Allied · Rudhran's Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1c1c1c;
+    --border: #2a2a2a;
+    --accent: #e8ff47;       /* Allied electric yellow */
+    --accent2: #ff6b35;
+    --blue: #4a9eff;         /* Daniel second-body cool tone */
+    --text: #f0f0f0;
+    --muted: #666;
+    --green: #4ade80;
+    --red: #f87171;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+  html, body { overscroll-behavior-y: contain; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    overflow-x: hidden;
+    padding-top: var(--safe-top);
+  }
+
+  /* HEADER */
+  .header { padding: 20px 20px 0; display: flex; justify-content: space-between; align-items: flex-start; }
+  .header-left .greeting { font-size: 11px; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; }
+  .header-left .name { font-family: 'Bebas Neue', sans-serif; font-size: 38px; color: var(--accent); letter-spacing: 2px; line-height: 1; }
+  .header-left .crew { font-size: 10px; color: var(--muted); letter-spacing: .2em; text-transform: uppercase; margin-top: 2px; }
+  .header-left .crew b { color: var(--accent); }
+  .date-badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; text-align: right; }
+  .date-badge .day { font-size: 11px; color: var(--muted); }
+  .date-badge .date { font-size: 14px; font-weight: 600; }
+
+  /* STREAK */
+  .streak-bar { margin: 16px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .streak-icon { font-size: 24px; }
+  .streak-text { flex: 1; }
+  .streak-text .label { font-size: 11px; color: var(--muted); }
+  .streak-text .val { font-size: 18px; font-weight: 600; color: var(--accent); }
+  .week-dots { display: flex; gap: 6px; }
+  .dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; border: 1.5px solid var(--border); color: var(--muted); background: var(--surface2); }
+  .dot.done { background: var(--green); border-color: var(--green); color: #000; }
+  .dot.today { border-color: var(--accent); color: var(--accent); }
+  .dot.skip { background: var(--red); border-color: var(--red); color: #000; opacity: .5; }
+
+  /* NAV TABS */
+  .nav { display: flex; gap: 6px; padding: 0 20px; margin: 16px 0 0; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-tab { padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 500; white-space: nowrap; cursor: pointer; border: 1.5px solid var(--border); background: var(--surface); color: var(--muted); transition: all .2s; flex-shrink: 0; }
+  .nav-tab.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+
+  /* SCREENS */
+  .screen { display: none; padding: 16px 20px calc(110px + var(--safe-bot)); }
+  .screen.active { display: block; }
+
+  /* TODAY WORKOUT */
+  .session-header { margin-bottom: 16px; }
+  .session-title { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--accent); }
+  .session-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+  .progress-top .label { color: var(--muted); }
+  .progress-top .count { color: var(--accent); font-weight: 600; }
+  .progress-track { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .4s ease; }
+
+  /* EXERCISE CARDS */
+  .ex-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: all .2s; position: relative; overflow: hidden; }
+  .ex-card:active { transform: scale(.98); }
+  .ex-card.done { border-color: var(--green); opacity: .7; }
+  .ex-card.done::after { content: ''; position: absolute; inset: 0; background: rgba(74,222,128,.05); pointer-events: none; }
+  .ex-card.active-now { border-color: var(--accent); background: rgba(232,255,71,.05); }
+  .ex-num { width: 36px; height: 36px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--muted); flex-shrink: 0; }
+  .ex-card.done .ex-num { background: var(--green); border-color: var(--green); color: #000; }
+  .ex-card.active-now .ex-num { background: var(--accent); border-color: var(--accent); color: #000; }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-name { font-size: 15px; font-weight: 600; }
+  .ex-card.done .ex-name { text-decoration: line-through; color: var(--muted); }
+  .ex-detail { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ex-tag { padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); flex-shrink: 0; }
+  .ex-card.done .ex-tag { background: rgba(74,222,128,.15); color: var(--green); border-color: transparent; }
+  .ex-card.active-now .ex-tag { background: rgba(232,255,71,.15); color: var(--accent); border-color: transparent; }
+
+  /* SECTION DIVIDER */
+  .sec-divider { display: flex; align-items: center; gap: 10px; margin: 20px 0 12px; }
+  .sec-divider span { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; }
+  .sec-divider::before, .sec-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* COMPLETE BTN */
+  .complete-btn {
+    position: fixed;
+    bottom: calc(20px + var(--safe-bot));
+    left: 50%; transform: translateX(-50%);
+    width: calc(100% - 40px); max-width: 390px;
+    padding: 16px; border-radius: 16px;
+    background: var(--accent); color: #000;
+    font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px;
+    border: none; cursor: pointer; transition: all .2s;
+    box-shadow: 0 10px 40px -10px rgba(232,255,71,.4);
+  }
+  .complete-btn:active { transform: translateX(-50%) scale(.97); }
+  .complete-btn.all-done { background: var(--green); box-shadow: 0 10px 40px -10px rgba(74,222,128,.4); }
+  .complete-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* MEAL CARDS */
+  .meal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 10px; }
+  .meal-time { font-size: 11px; color: var(--accent); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 6px; }
+  .meal-name { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .meal-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .meal-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .meal-tag { padding: 3px 10px; border-radius: 10px; font-size: 11px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .meal-card.current { border-color: var(--accent2); background: rgba(255,107,53,.05); }
+  .meal-card.current .meal-time { color: var(--accent2); }
+
+  /* TIPS */
+  .tip-card { background: var(--surface2); border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; padding: 12px 14px; margin-bottom: 10px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .tip-card strong { color: var(--text); }
+
+  /* WEEKLY PLAN */
+  .week-day { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 10px; }
+  .week-day.today-day { border-color: var(--accent); }
+  .week-day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  .week-day-name { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; }
+  .week-day.today-day .week-day-name { color: var(--accent); }
+  .week-day-type { padding: 4px 12px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .type-push { background: rgba(232,255,71,.15); color: var(--accent); }
+  .type-pull { background: rgba(74,222,128,.15); color: var(--green); }
+  .type-legs { background: rgba(255,107,53,.15); color: var(--accent2); }
+  .type-cond { background: rgba(74,158,255,.15); color: var(--blue); }
+  .type-rest { background: var(--surface2); color: var(--muted); }
+  .week-day-detail { font-size: 12px; color: var(--muted); }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--accent); letter-spacing: 1px; line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .stat-sub { font-size: 12px; color: var(--text); margin-top: 4px; font-weight: 500; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border-radius: 24px 24px 0 0; padding: 24px 20px calc(40px + var(--safe-bot)); width: 100%; max-width: 430px; border-top: 1px solid var(--border); animation: slideUp .3s ease; max-height: 85vh; overflow-y: auto; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--accent); margin-bottom: 4px; }
+  .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .set-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .set-num { font-size: 13px; color: var(--muted); width: 40px; }
+  .set-detail { flex: 1; font-size: 14px; font-weight: 500; }
+  .set-check { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface2); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+  .set-check.checked { background: var(--green); border-color: var(--green); }
+  .set-check.checked::after { content: '✓'; color: #000; font-size: 16px; font-weight: 700; }
+
+  /* REST TIMER */
+  .rest-timer { margin-top: 16px; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+  .rest-timer-label { font-size: 11px; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; }
+  .rest-timer-val { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--accent); letter-spacing: 2px; line-height: 1; margin: 4px 0; }
+  .rest-timer-val.ready { color: var(--green); }
+  .rest-timer-btns { display: flex; gap: 8px; margin-top: 8px; justify-content: center; }
+  .rest-btn { padding: 8px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; }
+  .rest-btn:active { transform: scale(.95); }
+  .rest-btn.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  .modal-done-btn { width: 100%; padding: 14px; border-radius: 14px; background: var(--accent); color: #000; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; border: none; cursor: pointer; margin-top: 16px; }
+  .form-tip { background: var(--surface2); border-radius: 12px; padding: 12px; margin-top: 12px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .form-tip strong { color: var(--text); }
+
+  /* TOAST */
+  .toast { position: fixed; top: calc(20px + var(--safe-top)); left: 50%; transform: translateX(-50%) translateY(-120px); background: var(--green); color: #000; padding: 12px 20px; border-radius: 12px; font-size: 14px; font-weight: 600; z-index: 200; transition: transform .3s ease; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* CONGRATS */
+  .congrats { text-align: center; padding: 40px 20px; }
+  .congrats-emoji { font-size: 64px; margin-bottom: 16px; }
+  .congrats-title { font-family: 'Bebas Neue', sans-serif; font-size: 42px; color: var(--accent); letter-spacing: 3px; }
+  .congrats-sub { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+
+  /* INSTALL PROMPT */
+  .install-banner {
+    margin: 12px 20px 0;
+    background: linear-gradient(135deg, rgba(232,255,71,.12), rgba(74,158,255,.08));
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+  .install-banner.show { display: flex; }
+  .install-banner .emoji { font-size: 22px; }
+  .install-banner .text { flex: 1; font-size: 12px; line-height: 1.4; }
+  .install-banner .text b { color: var(--accent); }
+  .install-banner button { padding: 8px 14px; border-radius: 10px; background: var(--accent); color: #000; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .install-banner .close { background: transparent; color: var(--muted); font-size: 18px; padding: 4px 8px; }
+
+  /* PHYSIQUE GOAL CARD (stats page) */
+  .goal-card {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .goal-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(232,255,71,.08), transparent 70%);
+    pointer-events: none;
+  }
+  .goal-label { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .goal-name { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--accent); letter-spacing: 2px; line-height: 1; margin-top: 4px; }
+  .goal-desc { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.6; position: relative; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="greeting">Your trainer</div>
+    <div class="name">RUDHRAN</div>
+    <div class="crew">Crew · <b>Allied</b></div>
+  </div>
+  <div class="date-badge">
+    <div class="day" id="today-day">Friday</div>
+    <div class="date" id="today-date">Apr 17</div>
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="install-banner">
+  <div class="emoji">📲</div>
+  <div class="text">Install <b>Allied</b> for a real app experience · works offline</div>
+  <button id="install-btn">Install</button>
+  <button class="close" id="install-close" aria-label="dismiss">×</button>
+</div>
+
+<!-- STREAK -->
+<div class="streak-bar">
+  <div class="streak-icon">🔥</div>
+  <div class="streak-text">
+    <div class="label">Current streak</div>
+    <div class="val" id="streak-val">0 days</div>
+  </div>
+  <div class="week-dots" id="week-dots"></div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-tab active" data-tab="today">Today</div>
+  <div class="nav-tab" data-tab="meals">Meals</div>
+  <div class="nav-tab" data-tab="weekly">Weekly</div>
+  <div class="nav-tab" data-tab="stats">Progress</div>
+</div>
+
+<!-- TODAY SCREEN -->
+<div class="screen active" id="screen-today">
+  <div id="workout-area"></div>
+</div>
+
+<!-- MEALS SCREEN -->
+<div class="screen" id="screen-meals">
+  <div class="session-header">
+    <div class="session-title">FUEL PLAN</div>
+    <div class="session-meta">Tamil food · lean-bulk cut</div>
+  </div>
+  <div id="meals-area"></div>
+</div>
+
+<!-- WEEKLY SCREEN -->
+<div class="screen" id="screen-weekly">
+  <div class="session-header">
+    <div class="session-title">WEEK PLAN</div>
+    <div class="session-meta">Daniel Park · Ch. 602 build · 6:00 PM</div>
+  </div>
+  <div id="weekly-area"></div>
+</div>
+
+<!-- STATS SCREEN -->
+<div class="screen" id="screen-stats">
+  <div class="session-header">
+    <div class="session-title">PROGRESS</div>
+    <div class="session-meta">Your Allied-era physique journey</div>
+  </div>
+  <div id="stats-area"></div>
+</div>
+
+<!-- COMPLETE BTN -->
+<button class="complete-btn" id="complete-btn">MARK NEXT DONE</button>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal" id="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <div id="modal-sets"></div>
+    <div class="rest-timer" id="rest-timer" style="display:none;">
+      <div class="rest-timer-label">Rest</div>
+      <div class="rest-timer-val" id="rest-timer-val">0:00</div>
+      <div class="rest-timer-btns">
+        <button class="rest-btn" data-rest="60">60s</button>
+        <button class="rest-btn primary" data-rest="90">90s</button>
+        <button class="rest-btn" data-rest="120">2m</button>
+        <button class="rest-btn" id="rest-stop">Stop</button>
+      </div>
+    </div>
+    <div class="form-tip" id="modal-tip"></div>
+    <button class="modal-done-btn" id="modal-done-btn">DONE — NEXT EXERCISE</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+<script>
+  // register service worker for offline / install
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
+    });
+  }
+</script>
+</body>
+</html>

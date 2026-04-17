@@ -1,0 +1,12 @@
+node_modules/
+capacitor-project/node_modules/
+capacitor-project/android/.gradle/
+capacitor-project/android/build/
+capacitor-project/android/app/build/
+capacitor-project/android/.idea/
+capacitor-project/android/local.properties
+capacitor-project/android/captures/
+capacitor-project/android/app/release/
+**/*.iml
+.DS_Store
+*.log
