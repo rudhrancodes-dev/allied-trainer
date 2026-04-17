@@ -2,6 +2,14 @@
 
 Personal fitness companion app — offline-first workout and meal planner built as a PWA, packaged to Android via Capacitor.
 
+> 🌀 **Made by vibe coding** — designed and shipped in a single flow session with Claude Code. No scaffolds, no boilerplates, just conversation → working APK.
+
+## Screenshots
+
+| Today | Meals | Weekly | Progress |
+|:---:|:---:|:---:|:---:|
+| ![Today](docs/screenshots/today.png) | ![Meals](docs/screenshots/meals.png) | ![Weekly](docs/screenshots/weekly.png) | ![Progress](docs/screenshots/stats.png) |
+
 ## Features
 - Full workout + meal plan bundled in `app.js` (Daniel Park Ch. 602 program).
 - Installable PWA: home-screen icon, standalone window, works offline via service worker.
